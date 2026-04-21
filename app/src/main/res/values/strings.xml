@@ -1,0 +1,13 @@
+<resources>
+    <string name="app_name">Forge OS</string>
+    <string name="chat_title">Forge</string>
+    <string name="workspace_title">Workspace</string>
+    <string name="settings_title">Settings</string>
+    <string name="status_title">System Status</string>
+    <string name="input_hint">Ask Forge anything…</string>
+    <string name="send">Send</string>
+    <string name="thinking">Thinking…</string>
+    <string name="executing">Executing…</string>
+    <string name="error_generic">Something went wrong</string>
+    <string name="no_api_key">No API key configured. Go to Settings.</string>
+</resources>
