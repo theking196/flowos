@@ -1,0 +1,61 @@
+name: Android Build (Forge OS)
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Assemble debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-34 build-tools;34.0.0 ndk;25.2.9519653'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.4'
+
+      - name: Build debug APK
+        run: gradle :app:assembleDebug --stacktrace --no-daemon
+
+      - name: Collect outputs
+        run: |
+          mkdir -p dist-android
+          find app/build/outputs -type f \( -name '*.apk' -o -name '*.aab' -o -name 'mapping.txt' \) -exec cp {} dist-android/ \;
+          ls -lh dist-android
+
+      - name: Create build archive
+        run: zip -r "forge-os-debug-${{ github.sha }}.zip" dist-android
+
+      - name: Upload APK archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: forge-os-debug-${{ github.sha }}
+          path: forge-os-debug-${{ github.sha }}.zip
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload raw APK (convenience)
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
+          retention-days: 30
